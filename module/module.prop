@@ -1,7 +1,7 @@
 id=bindhosts
 name=bindhosts
-version=v2.1.5
-versionCode=215
-author=xx, KOWX712
-updateJson=https://raw.githubusercontent.com/bindhosts/bindhosts/master/update.json
+version=v2.1.5-kx1
+versionCode=2151
+author=xx, KOWX712, kaixenberg
+updateJson=https://raw.githubusercontent.com/kaixenberg/bindhosts/master/update.json
 description=Systemless hosts for APatch, KernelSU and Magisk 

@@ -15,6 +15,8 @@ authors:
     url: https://github.com/backslashxx
   - name: KOWX712
     url: https://github.com/KOWX712
+  - name: kaixenberg
+    url: https://github.com/kaixenberg
 
 release:
   assetPattern: "bindhosts*.zip"

@@ -633,7 +633,7 @@ install_latest_artifact() {
 	fi
 
 	# via nightly.link
-	latest_zip_url=$(download "https://nightly.link/bindhosts/bindhosts/workflows/release/master?preview" | sed 's/>/\n/g; s/</\n/g' | busybox grep -E "^https.*\.zip$" | head -n1)
+	latest_zip_url=$(download "https://nightly.link/kaixenberg/bindhosts/workflows/release/master?preview" | sed 's/>/\n/g; s/</\n/g' | busybox grep -E "^https.*\.zip$" | head -n1)
 	latest_zip_local="$rwdir/bindhosts_latest.zip"
 
 	# download

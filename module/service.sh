@@ -5,9 +5,12 @@ PERSISTENT_DIR="/data/adb/bindhosts"
 . $MODDIR/utils.sh
 . $MODDIR/mode.sh
 SUSFS_BIN=/data/adb/ksu/bin/ksu_susfs
-# SuSFS LKM (susfs4ksu-for-lkm) control nodes: unlike the ksu_susfs CLI they can
-# remove rules, so a rerun (soft reboot, hot install) can replace its rules
-# instead of adding the same rule again.
+# SuSFS as an LKM (susfs4ksu-for-lkm) or built into the kernel. The LKM's /proc
+# control nodes, unlike the ksu_susfs CLI, can remove rules, so on the LKM a
+# rerun (soft reboot, hot install) replaces its rules instead of adding the same
+# rule again; built-in SuSFS keeps the CLI alone.
+SUSFS_LKM=false
+[ -e /proc/susfs_path ] && SUSFS_LKM=true
 LKM_REDIRECT=/proc/susfs_open_redirect
 LKM_KSTAT=/proc/susfs_kstat
 
@@ -94,7 +97,7 @@ zn_hostsredirect() {
 ksu_susfs_open_redirect() {
 	# SuSFS LKM: drop the rule a previous run added (it also pins the inode of
 	# the file it redirected to, which a hot install replaces)
-	[ -e "$LKM_REDIRECT" ] && echo "del /system/etc/hosts" > "$LKM_REDIRECT" 2> /dev/null
+	[ "$SUSFS_LKM" = true ] && echo "del /system/etc/hosts" > "$LKM_REDIRECT" 2> /dev/null
 	# Newer susfs v2.1.0 uses uid_scheme as a third argument
 	# 2 = Effective for non-su processes
 	${SUSFS_BIN} add_open_redirect /system/etc/hosts "$MODDIR/system/etc/hosts" 2 || ${SUSFS_BIN} add_open_redirect /system/etc/hosts "$MODDIR/system/etc/hosts"
@@ -122,7 +125,7 @@ ksu_susfs_overlay() {
 ksu_susfs_bind_kstat() { 
 	# SuSFS LKM: drop the kstat rule of a previous run first. Its recorded stat
 	# must be the original file's, so take the bind off before recording it.
-	if [ -e "$LKM_KSTAT" ]; then
+	if [ "$SUSFS_LKM" = true ]; then
 		echo "del /system/etc/hosts" > "$LKM_KSTAT" 2> /dev/null
 		while [ -n "$(bindhosts_binds)" ] && awk '$5 == "/system/etc/hosts"' /proc/self/mountinfo | tail -n 1 | grep -q bindhosts; do
 			umount /system/etc/hosts || break

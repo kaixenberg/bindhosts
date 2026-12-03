@@ -85,14 +85,25 @@ if [ "$KSU" = true ] && [ -f ${SUSFS_BIN} ] &&
 	mode=1
 fi
 
-# SuSFS LKM (susfs4ksu-for-lkm) with open_redirect: redirect opens of
-# /system/etc/hosts for non-su processes instead of mounting anything. The LKM
-# also spoofs the redirect's reverse side (d_path, statfs, maps, fdinfo), and
-# service.sh replaces the rule on rerun through /proc/susfs_open_redirect.
-if [ "$KSU" = true ] && [ -e /proc/susfs_open_redirect ] && [ -f ${SUSFS_BIN} ] &&
-	${SUSFS_BIN} show enabled_features | grep -q "CONFIG_KSU_SUSFS_OPEN_REDIRECT" >/dev/null 2>&1; then
-	echo "bindhosts: post-fs-data.sh - susfs LKM with open_redirect found!" >> /dev/kmsg
-	mode=5
+# KernelSU (kaixenberg fork): mode 10, a bind mount that ksud's kernel umount
+# takes away from unmounted apps, when the kernel supports umount; else plain
+# bindhosts (mode 2). It replaces the KernelSU picks above (susfs try_umount,
+# zygisk providers): mode 10 hides the bind from unmounted apps while netd,
+# which resolves hostnames for them, still reads the blocklist, and it costs
+# nothing per syscall, unlike an open_redirect. nomount and ZN-hostsredirect
+# below still take precedence, and mode_override.sh wins over everything.
+if [ "$KSU" = true ]; then
+	if [ -e /proc/susfs_path ]; then
+		echo "bindhosts: post-fs-data.sh - susfs: LKM (susfs4ksu-for-lkm)" >> /dev/kmsg
+	elif [ -f ${SUSFS_BIN} ]; then
+		echo "bindhosts: post-fs-data.sh - susfs: built into the kernel" >> /dev/kmsg
+	fi
+	if /data/adb/ksud kernel 2>&1 | grep -q "umount"; then
+		mode=10
+	else
+		mode=2
+	fi
+	echo "bindhosts: post-fs-data.sh - KernelSU default mode $mode" >> /dev/kmsg
 fi
 
 # for nomount metamodule, just use mode 0. it performs injection rather than mounts.

@@ -4,6 +4,12 @@ Systemless hosts for APatch, KernelSU and Magisk
 ---
 
 # Changelog
+### 2.1.5-kx1 (kaixenberg fork)
+- scripts/post-fs-data: on KernelSU, default to mode 10 (bind + ksud kernel umount) when the kernel supports umount, else plain bindhosts (mode 2); nomount, ZN-hostsredirect and mode_override.sh still take precedence
+- scripts/service: keep exactly one hosts bind on rerun, also removing binds left in hot_install_trash by a hot install
+- scripts/service: on the SuSFS LKM (susfs4ksu-for-lkm), replace the open_redirect / kstat rule through /proc instead of adding it again; built-in SuSFS unchanged
+- update.json, updateJson and the CI update link point to kaixenberg/bindhosts
+
 ### 2.1.5
 - webui: use codemirror editor
 - scripts: support KSU late load
