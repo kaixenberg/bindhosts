@@ -85,6 +85,16 @@ if [ "$KSU" = true ] && [ -f ${SUSFS_BIN} ] &&
 	mode=1
 fi
 
+# SuSFS LKM (susfs4ksu-for-lkm) with open_redirect: redirect opens of
+# /system/etc/hosts for non-su processes instead of mounting anything. The LKM
+# also spoofs the redirect's reverse side (d_path, statfs, maps, fdinfo), and
+# service.sh replaces the rule on rerun through /proc/susfs_open_redirect.
+if [ "$KSU" = true ] && [ -e /proc/susfs_open_redirect ] && [ -f ${SUSFS_BIN} ] &&
+	${SUSFS_BIN} show enabled_features | grep -q "CONFIG_KSU_SUSFS_OPEN_REDIRECT" >/dev/null 2>&1; then
+	echo "bindhosts: post-fs-data.sh - susfs LKM with open_redirect found!" >> /dev/kmsg
+	mode=5
+fi
+
 # for nomount metamodule, just use mode 0. it performs injection rather than mounts.
 # we dont care about umount and shit for this one. its up to the metamodule
 nomount_dir="/data/adb/modules/nomount"
