@@ -11,6 +11,10 @@ on:
       - 'update.json'
   workflow_dispatch:
 
+# a fork's GITHUB_TOKEN is read-only by default; creating the release needs write
+permissions:
+  contents: write
+
 env:
   MODULE_NAME: 'bindhosts'
 
